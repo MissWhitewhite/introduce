@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>景区门票预订系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        .scenic-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .scenic-option {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .scenic-option input[type="radio"] {
+            display: none;
+        }
+        
+        .scenic-option label {
+            display: block;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .scenic-option input[type="radio"]:checked + label {
+            background: #e1f5fe;
+            border-color: #0288d1;
+            color: #0288d1;
+        }
+        
+        .price-info {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .visitor-details {
+            margin-top: 20px;
+        }
+        
+        .visitor-form {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .visitor-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .summary {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .summary h3 {
+            margin-bottom: 15px;
+            color: #1565c0;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .total-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #d32f2f;
+            border-top: 1px solid #90caf9;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        
+        .notification-options {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        .notification-option {
+            flex: 1;
+        }
+        
+        .notification-option input[type="radio"] {
+            display: none;
+        }
+        
+        .notification-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .notification-option input[type="radio"]:checked + label {
+            background: #e1f5fe;
+            border-color: #0288d1;
+            color: #0288d1;
+        }
+        
+        .notification-option label i {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+        
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .scenic-option {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>景区门票预订</h1>
+        
+        <form id="booking-form">
+            <!-- 景区选择 -->
+            <div class="form-group">
+                <label>一、选择景区</label>
+                <div class="scenic-options">
+                    <div class="scenic-option">
+                        <input type="radio" id="terracotta" name="scenic" value="terracotta" data-price="150">
+                        <label for="terracotta">兵马俑 (¥150)</label>
+                    </div>
+                    <div class="scenic-option">
+                        <input type="radio" id="huaqing" name="scenic" value="huaqing" data-price="120">
+                        <label for="huaqing">华清宫 (¥120)</label>
+                    </div>
+                    <div class="scenic-option">
+                        <input type="radio" id="west-museum" name="scenic" value="west-museum" data-price="80">
+                        <label for="west-museum">西博 (¥80)</label>
+                    </div>
+                </div>
+                <div class="price-info" id="price-info">
+                    <strong>单价: <span id="unit-price">¥0</span></strong>
+                </div>
+            </div>
+            
+            <!-- 预订人信息 -->
+            <div class="form-group">
+                <label>二、预订人信息</label>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="booker-name">姓名</label>
+                        <input type="text" id="booker-name" name="booker-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="booker-id">身份证号码</label>
+                        <input type="text" id="booker-id" name="booker-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="booker-phone">电话号码</label>
+                        <input type="tel" id="booker-phone" name="booker-phone" required>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 人数选择 -->
+            <div class="form-group">
+                <label for="visitor-count">五、参观人数</label>
+                <select id="visitor-count" name="visitor-count">
+                    <option value="1">1人</option>
+                    <option value="2">2人</option>
+                    <option value="3">3人</option>
+                    <option value="4">4人</option>
+                    <option value="5">5人</option>
+                </select>
+            </div>
+            
+            <!-- 游客详细信息 -->
+            <div class="visitor-details" id="visitor-details">
+                <!-- 这里会动态生成游客信息表单 -->
+            </div>
+            
+            <!-- 价格汇总 -->
+            <div class="summary">
+                <h3>价格信息</h3>
+                <div class="summary-item">
+                    <span>单价:</span>
+                    <span id="summary-unit-price">¥0</span>
+                </div>
+                <div class="summary-item">
+                    <span>人数:</span>
+                    <span id="summary-visitor-count">0</span>
+                </div>
+                <div class="summary-item total-price">
+                    <span>总价:</span>
+                    <span id="total-price">¥0</span>
+                </div>
+            </div>
+            
+            <!-- 通知方式 -->
+            <div class="form-group">
+                <label>七、接收确认信息的方式</label>
+                <div class="notification-options">
+                    <div class="notification-option">
+                        <input type="radio" id="wechat" name="notification" value="wechat" checked>
+                        <label for="wechat">📱 微信通知</label>
+                    </div>
+                    <div class="notification-option">
+                        <input type="radio" id="sms" name="notification" value="sms">
+                        <label for="sms">✉️ 短信通知</label>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit">提交预订</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scenicRadios = document.querySelectorAll('input[name="scenic"]');
+            const visitorCountSelect = document.getElementById('visitor-count');
+            const visitorDetails = document.getElementById('visitor-details');
+            const priceInfo = document.getElementById('price-info');
+            const unitPriceSpan = document.getElementById('unit-price');
+            const summaryUnitPrice = document.getElementById('summary-unit-price');
+            const summaryVisitorCount = document.getElementById('summary-visitor-count');
+            const totalPriceSpan = document.getElementById('total-price');
+            
+            // 景区选择事件
+            scenicRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.checked) {
+                        const price = this.getAttribute('data-price');
+                        unitPriceSpan.textContent = `¥${price}`;
+                        summaryUnitPrice.textContent = `¥${price}`;
+                        priceInfo.style.display = 'block';
+                        updateTotalPrice();
+                    }
+                });
+            });
+            
+            // 人数变化事件
+            visitorCountSelect.addEventListener('change', function() {
+                updateVisitorForms();
+                updateTotalPrice();
+            });
+            
+            // 更新游客表单
+            function updateVisitorForms() {
+                const count = parseInt(visitorCountSelect.value);
+                summaryVisitorCount.textContent = count;
+                
+                // 清空现有表单
+                visitorDetails.innerHTML = '';
+                
+                // 为每个游客创建表单
+                for (let i = 1; i <= count; i++) {
+                    const visitorForm = document.createElement('div');
+                    visitorForm.className = 'visitor-form';
+                    
+                    visitorForm.innerHTML = `
+                        <div class="visitor-title">游客 ${i} 信息${i === 1 ? ' (预订人)' : ''}</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="visitor-name-${i}">姓名</label>
+                                <input type="text" id="visitor-name-${i}" name="visitor-name-${i}" ${i === 1 ? 'required' : ''}>
+                            </div>
+                            <div class="form-group">
+                                <label for="visitor-id-${i}">身份证号码</label>
+                                <input type="text" id="visitor-id-${i}" name="visitor-id-${i}" ${i === 1 ? 'required' : ''}>
+                            </div>
+                        </div>
+                    `;
+                    
+                    visitorDetails.appendChild(visitorForm);
+                    
+                    // 如果是第一个游客，自动填充预订人信息
+                    if (i === 1) {
+                        const bookerName = document.getElementById('booker-name');
+                        const bookerId = document.getElementById('booker-id');
+                        
+                        // 当预订人信息变化时，自动更新第一个游客信息
+                        bookerName.addEventListener('input', function() {
+                            document.getElementById('visitor-name-1').value = this.value;
+                        });
+                        
+                        bookerId.addEventListener('input', function() {
+                            document.getElementById('visitor-id-1').value = this.value;
+                        });
+                        
+                        // 初始填充
+                        document.getElementById('visitor-name-1').value = bookerName.value;
+                        document.getElementById('visitor-id-1').value = bookerId.value;
+                    }
+                }
+            }
+            
+            // 更新总价
+            function updateTotalPrice() {
+                const selectedScenic = document.querySelector('input[name="scenic"]:checked');
+                const visitorCount = parseInt(visitorCountSelect.value);
+                
+                if (selectedScenic) {
+                    const unitPrice = parseInt(selectedScenic.getAttribute('data-price'));
+                    const totalPrice = unitPrice * visitorCount;
+                    totalPriceSpan.textContent = `¥${totalPrice}`;
+                } else {
+                    totalPriceSpan.textContent = '¥0';
+                }
+            }
+            
+            // 表单提交
+            document.getElementById('booking-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 验证表单
+                const selectedScenic = document.querySelector('input[name="scenic"]:checked');
+                if (!selectedScenic) {
+                    alert('请选择景区！');
+                    return;
+                }
+                
+                // 获取预订信息
+                const scenicName = document.querySelector(`label[for="${selectedScenic.id}"]`).textContent.split(' (')[0];
+                const visitorCount = visitorCountSelect.value;
+                const totalPrice = totalPriceSpan.textContent;
+                const notification = document.querySelector('input[name="notification"]:checked').value;
+                
+                // 模拟提交成功
+                alert(`预订成功！\n景区: ${scenicName}\n人数: ${visitorCount}\n总价: ${totalPrice}\n将通过${notification === 'wechat' ? '微信' : '短信'}发送确认信息`);
+                
+                // 在实际应用中，这里会有AJAX提交到服务器
+            });
+            
+            // 初始化
+            updateVisitorForms();
+        });
+    </script>
+</body>
+</html>
